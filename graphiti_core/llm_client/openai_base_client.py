@@ -63,7 +63,13 @@ class BaseOpenAIClient(LLMClient):
             config = LLMConfig()
 
         super().__init__(config, cache)
-        self.max_tokens = max_tokens
+        # Prefer config.max_tokens when explicitly set (i.e. differs from the
+        # default).  Fall back to the constructor parameter so that existing
+        # callers passing max_tokens directly are not broken.
+        if config.max_tokens != DEFAULT_MAX_TOKENS:
+            self.max_tokens = config.max_tokens
+        else:
+            self.max_tokens = max_tokens
         self.reasoning = reasoning
         self.verbosity = verbosity
 
